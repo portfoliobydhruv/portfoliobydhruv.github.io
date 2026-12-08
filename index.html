@@ -1270,13 +1270,13 @@
         const wrap = body.querySelector('.sc-lookbook');
         if (!wrap || !scArgs) return;
         const { St, dir, count } = scArgs;
-        const single = matchMedia('(max-width: 640px)').matches;   // phones: one page at a time
+        const single = false;   // always two-page spreads, phones included
         wrap.innerHTML =
           '<div class="book-stage"><div class="book"></div></div>' +
           '<div class="book-controls"><button class="book-nav" type="button" aria-label="Previous page">‹</button>' +
           '<span class="book-count" aria-live="polite"></span>' +
           '<button class="book-nav" type="button" aria-label="Next page">›</button></div>' +
-          '<p class="book-hint">' + (single ? 'Swipe or tap the arrows to turn pages' : 'Drag a page corner, click a page or use the arrow buttons') + '</p>';
+          '<p class="book-hint">' + (matchMedia('(max-width: 820px)').matches ? 'Swipe or tap the arrows to turn pages · turn your phone sideways for a bigger view' : 'Drag a page corner, click a page or use the arrow buttons') + '</p>';
         const stage = wrap.querySelector('.book-stage'), el = wrap.querySelector('.book');
         const [prev, next] = wrap.querySelectorAll('.book-nav'), countEl = wrap.querySelector('.book-count');
         const R = 2000 / 1414;
