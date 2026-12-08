@@ -321,6 +321,12 @@
     .sc { max-width: 1100px; margin: 0 auto; color: #fff; }
     .sc-h { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #bbb; margin: 44px 0 14px; }
     .sc-h:first-child { margin-top: 4px; }
+    .sc-concept { max-width: 760px; margin: 8px 0 56px; }
+    .sc-concept .sc-h { margin-top: 4px; }
+    .sc-concept h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; line-height: 1.15; margin: 0 0 22px; color: #fff; }
+    .sc-concept p { font-size: 16px; line-height: 1.75; color: #d6d6d6; margin: 0 0 18px; }
+    .sc-concept em { color: #fff; }
+    @media (max-width: 820px) { .sc-concept { margin-bottom: 40px; } .sc-concept p { font-size: 15px; line-height: 1.7; } }
     .sc-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .sc-videos figure { margin: 0; }
     .sc-video { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
@@ -1209,6 +1215,13 @@
       // a card with data-showcase="name" opens SHOWCASES[name]. To add the trailer later, set trailer: 'media/cord/trailer.mp4'
       const SHOWCASES = {
         cord: {
+          concept: {
+            title: 'The First Time, Again',
+            paras: [
+              '<em>The First Time, Again</em> is a 3-minute mute film about a six-year-old boy who sees his mother, who has Alzheimer’s, forgetting — and chooses not to look away. When she praises the same drawing three times as if seeing it for the first time, he doesn’t shrug and return to his toys; he decides her memories must be lost somewhere in the house and sets out to find them, under sofa cushions, down the side of his father’s resting chair, in his sister’s dressing-table drawer. His logic is a child’s, but his choice comes from his upbringing. He has grown up in a home where people notice each other and turn hard moments into small acts of care, and every object he finds opens a memory that shows where he learned it: his mother’s warmth and close attention to the people she loves, his father’s patience as he pretends to be strict, his elder brother’s protective mischief at the dining table, his sister’s openness about her feelings at her mirror, and his own imagination, the tool he uses to make sense of what he can’t understand. Nobody taught him empathy in words; he watched it every day, and when his father leaves his chair to sit beside his confused mother, the boy watches that too, then does the same in his own way.',
+              'Told without dialogue, from the boy’s eye level, the film moves between a muted present, warm memories and imagination joined by match cuts on objects, with each family member’s furniture — sofa, resting chair, dining table, dressing table — holding their memories while the boy owns the floor and his toys. It treats the mother with dignity and ends not with a cure but with a child who shows her a photograph again, accepts that it is new to her, and sits beside her anyway. This is CORD’s story because CORD is the link between past and present: clothes and leather made with patient craft, meant to be kept, to age with their owners and to be passed down, just as the boy believes objects keep a piece of the people who used them. We pass many things down to our children, but the most important is how we treat each other when things get hard — this boy was raised to notice, so when his mother began to forget, he remembered for her. <em>Raised to remember.</em>'
+            ]
+          },
           teaser: 'media/cord/teaser.mp4', teaserPoster: 'media/cord/teaser-poster.jpg',
           trailer: 'media/cord/trailer.mp4', trailerPoster: 'media/cord/trailer-poster.jpg',
           photos: { dir: 'media/cord/photos', count: 21 },
@@ -1241,6 +1254,7 @@
         }
         body.innerHTML =
           '<div class="sc">' +
+            (c.concept ? '<section class="sc-concept"><h3 class="sc-h">Concept Note</h3><h2>' + c.concept.title + '</h2>' + c.concept.paras.map(t => '<p>' + t + '</p>').join('') + '</section>' : '') +
             '<h3 class="sc-h">Teaser &amp; Trailer</h3>' +
             '<div class="sc-videos">' + videoBlock(c.teaser, c.teaserPoster, 'Teaser') + videoBlock(c.trailer, c.trailerPoster, 'Trailer') + '</div>' +
             '<h3 class="sc-h">Campaign Stills</h3>' +
