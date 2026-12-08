@@ -316,6 +316,41 @@
     .viewer-slice { display: block; width: 100%; height: auto; background: #f3f3f3; }
     .viewer-status { color: #bbb; text-align: center; font-size: 14px; padding: 60px 0; }
     .viewer-status a { color: #fff; }
+
+    /* ---------- project showcase: videos, photo carousel, page-turning lookbook, then the project pages ---------- */
+    .sc { max-width: 1100px; margin: 0 auto; color: #fff; }
+    .sc-h { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #bbb; margin: 44px 0 14px; }
+    .sc-h:first-child { margin-top: 4px; }
+    .sc-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .sc-videos figure { margin: 0; }
+    .sc-video { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
+    .sc-video video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .sc-video.sc-soon { display: grid; place-items: center; background: #1d1d1d; border: 1px dashed rgba(255,255,255,.18); }
+    .sc-video.sc-soon span { color: #888; font-size: 14px; letter-spacing: .04em; }
+    .sc-videos figcaption { margin-top: 8px; font-size: 13px; font-weight: 600; color: #ddd; }
+    .sc-car { position: relative; }
+    .sc-track {
+      display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px;
+    }
+    .sc-track::-webkit-scrollbar { display: none; }
+    .sc-track img {
+      flex: none; height: min(460px, 62vh); width: auto; scroll-snap-align: start;
+      border-radius: 6px; background: #1d1d1d; user-select: none; -webkit-user-drag: none;
+    }
+    .sc-car .book-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; background: rgba(0,0,0,.55); }
+    .sc-car .book-nav:hover { background: rgba(0,0,0,.8); }
+    .sc-car .sc-prev { left: 10px; }
+    .sc-car .sc-next { right: 10px; }
+    .sc-lookbook { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .sc-lookbook .book-stage { width: 100%; flex: none; }
+    .sc-project { margin-top: 0; }
+    @media (max-width: 820px) {
+      .sc-videos { grid-template-columns: 1fr; }
+      .sc-track img { height: 300px; }
+      .sc-h { margin-top: 32px; }
+      .sc-car .book-nav { display: none; }
+    }
     /* booklet mode: pages turn like a real book (cover alone, then two-page spreads) */
     .viewer-body.book-mode {
       overflow: hidden; padding: 20px 16px 16px;
@@ -850,7 +885,7 @@
     <div class="row">
       <h3>Fashion Styling <span class="count">1 project</span></h3>
       <div class="cards">
-        <a class="card" href="Cord.pdf" data-strips="books/cord" data-count="5" data-last="723"><div class="thumb"><img src="thumbnails/CORD%20-%20Conceptual%20Styling.jpg" alt="CORD fashion campaign: five models in vintage styling seated in a retro living room" loading="lazy"></div><div class="title">CORD - Conceptual Styling</div><div class="sub">Fashion Styling</div></a>
+        <a class="card" href="Cord.pdf" data-showcase="cord"><div class="thumb"><img src="thumbnails/CORD%20-%20Conceptual%20Styling.jpg" alt="CORD fashion campaign: five models in vintage styling seated in a retro living room" loading="lazy"></div><div class="title">CORD - Conceptual Styling</div><div class="sub">Fashion Styling</div></a>
       </div>
     </div>
   </section>
@@ -1132,6 +1167,7 @@
         if (observer) observer.disconnect();
         if (doc) { doc.destroy(); doc = null; }
         destroyBook();
+        destroyScBook(); scArgs = null;
         body.innerHTML = '';
         if (pushed) { pushed = false; if (!fromHistory) history.back(); }
         if (lastFocus) lastFocus.focus({ preventScroll: true });
@@ -1167,6 +1203,147 @@
         e.preventDefault();
         const t = a.querySelector('.title, h3');
         openBook(a.dataset.book, +a.dataset.pages, t ? t.childNodes[0].textContent.trim() : 'Project');
+      }));
+
+      // ---------- project showcase (CORD): teaser + trailer, photo carousel, page-turning lookbook, project pages ----------
+      // a card with data-showcase="name" opens SHOWCASES[name]. To add the trailer later, set trailer: 'media/cord/trailer.mp4'
+      const SHOWCASES = {
+        cord: {
+          teaser: 'media/cord/teaser.mp4', teaserPoster: 'media/cord/teaser-poster.jpg',
+          trailer: null, trailerPoster: null,
+          photos: { dir: 'media/cord/photos', count: 22 },
+          lookbook: { dir: 'books/cord-lookbook', pages: 20 },
+          project: { dir: 'books/cord', count: 5, last: 723 }
+        }
+      };
+      let scBook = null, scArgs = null, scResize = 0;
+
+      function videoBlock(src, poster, label) {
+        if (!src) return '<figure><div class="sc-video sc-soon"><span>' + label + ' coming soon</span></div><figcaption>' + label + '</figcaption></figure>';
+        return '<figure><div class="sc-video"><video controls playsinline preload="metadata"' + (poster ? ' poster="' + poster + '"' : '') +
+               '><source src="' + src + '" type="video/mp4"></video></div><figcaption>' + label + '</figcaption></figure>';
+      }
+
+      function openShowcase(key, title) {
+        const my = ++session;
+        const c = SHOWCASES[key];
+        show(title);
+        viewer.classList.add('book-open');   // solid dark background
+        const pad = n => String(n).padStart(2, '0');
+        let photos = '';
+        for (let n = 1; n <= c.photos.count; n++)
+          photos += '<img src="' + c.photos.dir + '/' + pad(n) + '.jpg" alt="' + title.replace(/"/g, '') + ', campaign still ' + n + '"' + (n > 4 ? ' loading="lazy"' : '') + ' decoding="async" draggable="false">';
+        let slices = '';
+        const p = c.project;
+        for (let n = 1; n <= p.count; n++) {
+          const h = n === p.count ? p.last : 1600;
+          slices += '<img class="viewer-slice" src="' + p.dir + '/s' + pad(n) + '.jpg" width="1600" height="' + h + '" alt="' + title.replace(/"/g, '') + ', project page part ' + n + '" loading="lazy" decoding="async">';
+        }
+        body.innerHTML =
+          '<div class="sc">' +
+            '<h3 class="sc-h">Teaser &amp; Trailer</h3>' +
+            '<div class="sc-videos">' + videoBlock(c.teaser, c.teaserPoster, 'Teaser') + videoBlock(c.trailer, c.trailerPoster, 'Trailer') + '</div>' +
+            '<h3 class="sc-h">Campaign Stills</h3>' +
+            '<div class="sc-car"><button class="book-nav sc-prev" type="button" aria-label="Previous photos">‹</button>' +
+              '<div class="sc-track">' + photos + '</div>' +
+              '<button class="book-nav sc-next" type="button" aria-label="Next photos">›</button></div>' +
+            '<h3 class="sc-h">Lookbook</h3>' +
+            '<div class="sc-lookbook"><p class="viewer-status">Opening lookbook…</p></div>' +
+            '<h3 class="sc-h">Project</h3>' +
+            '<div class="viewer-page sc-project">' + slices + '</div>' +
+          '</div>';
+        body.scrollTop = 0;
+        const track = body.querySelector('.sc-track');
+        body.querySelector('.sc-prev').addEventListener('click', () => track.scrollBy({ left: -track.clientWidth * 0.8 }));
+        body.querySelector('.sc-next').addEventListener('click', () => track.scrollBy({ left: track.clientWidth * 0.8 }));
+        loadFlip().then(St => {
+          if (my !== session) return;
+          scArgs = { St, dir: c.lookbook.dir, count: c.lookbook.pages };
+          buildScBook(0);
+        }).catch(() => {
+          const lb = body.querySelector('.sc-lookbook');
+          if (lb && my === session) lb.innerHTML = '<p class="viewer-status">Couldn’t open the lookbook. Please check your connection and try again.</p>';
+        });
+      }
+
+      function buildScBook(start) {
+        const wrap = body.querySelector('.sc-lookbook');
+        if (!wrap || !scArgs) return;
+        const { St, dir, count } = scArgs;
+        const single = matchMedia('(max-width: 640px)').matches;   // phones: one page at a time
+        wrap.innerHTML =
+          '<div class="book-stage"><div class="book"></div></div>' +
+          '<div class="book-controls"><button class="book-nav" type="button" aria-label="Previous page">‹</button>' +
+          '<span class="book-count" aria-live="polite"></span>' +
+          '<button class="book-nav" type="button" aria-label="Next page">›</button></div>' +
+          '<p class="book-hint">' + (single ? 'Swipe or tap the arrows to turn pages' : 'Drag a page corner, click a page or use the arrow buttons') + '</p>';
+        const stage = wrap.querySelector('.book-stage'), el = wrap.querySelector('.book');
+        const [prev, next] = wrap.querySelectorAll('.book-nav'), countEl = wrap.querySelector('.book-count');
+        const R = 2000 / 1414;
+        let pw = single ? stage.clientWidth : stage.clientWidth / 2, ph = pw * R;
+        const maxH = Math.max(320, innerHeight * 0.78);
+        if (ph > maxH) { ph = maxH; pw = ph / R; }
+        pw = Math.floor(pw); ph = Math.floor(ph);
+        stage.style.height = ph + 'px';
+        el.style.width = (single ? pw : pw * 2) + 'px';
+        el.style.height = ph + 'px';
+        for (let n = 1; n <= count; n++) {
+          const pg = document.createElement('div');
+          pg.className = 'book-page';
+          if (n === 1 || n === count) pg.dataset.density = 'hard';
+          const img = document.createElement('img');
+          img.alt = 'Lookbook page ' + n; img.decoding = 'async'; img.draggable = false;
+          img.dataset.src = dir + '/p' + String(n).padStart(3, '0') + '.jpg';
+          img.onload = () => pg.classList.add('loaded');
+          pg.appendChild(img);
+          el.appendChild(pg);
+        }
+        const imgs = [...el.querySelectorAll('img')];
+        const fetchNear = i => { for (let k = Math.max(0, i - 3); k <= Math.min(count - 1, i + 6); k++) if (!imgs[k].src) imgs[k].src = imgs[k].dataset.src; };
+        fetchNear(start);
+        scBook = new St.PageFlip(el, {
+          width: pw, height: ph, size: 'fixed',
+          showCover: true, usePortrait: single, startPage: start,
+          flippingTime: 800, maxShadowOpacity: 0.4, mobileScrollSupport: true, showPageCorners: !single
+        });
+        scBook.loadFromHTML(el.querySelectorAll('.book-page'));
+        const label = () => {
+          let i = scBook.getCurrentPageIndex();
+          fetchNear(i);
+          const last = count - 1;
+          let txt;
+          if (i === 0) txt = 'Front cover';
+          else if (i === last) txt = 'Back cover';
+          else if (single) txt = 'Page ' + (i + 1) + ' of ' + count;
+          else { if (i % 2 === 0) i--; txt = 'Pages ' + (i + 1) + '–' + Math.min(i + 2, count) + ' of ' + count; }
+          countEl.textContent = txt;
+          const at = scBook.getCurrentPageIndex();
+          prev.disabled = at <= 0;
+          next.disabled = at >= last;
+        };
+        scBook.on('flip', label);
+        label();
+        prev.addEventListener('click', () => scBook && scBook.flipPrev());
+        next.addEventListener('click', () => scBook && scBook.flipNext());
+      }
+
+      function destroyScBook() {
+        if (scBook) { try { scBook.destroy(); } catch (e) {} scBook = null; }
+      }
+      addEventListener('resize', () => {
+        if (!scBook) return;
+        clearTimeout(scResize);
+        scResize = setTimeout(() => {
+          if (!scBook) return;
+          const at = scBook.getCurrentPageIndex();
+          destroyScBook(); buildScBook(at);
+        }, 250);
+      });
+
+      document.querySelectorAll('[data-showcase]').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault();
+        const t = a.querySelector('.title, h3');
+        openShowcase(a.dataset.showcase, t ? t.childNodes[0].textContent.trim() : 'Project');
       }));
       viewer.querySelector('.viewer-close').addEventListener('click', () => close(false));
       addEventListener('keydown', e => { if (e.key === 'Escape') close(false); });
