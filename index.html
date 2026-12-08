@@ -364,6 +364,28 @@
       .sc-deck-btns { gap: 12px; }
       .sc-deck-btn { width: 52px; height: 52px; font-size: 22px; }
     }
+    .sc-deck-track img.on { cursor: zoom-in; }
+    .sc-deck-tip { font-size: 12px; color: #888; margin: 14px 0 0; }
+    .lb { position: fixed; inset: 0; z-index: 200; background: #000; display: flex; flex-direction: column; animation: vfade .2s ease; }
+    .lb-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; color: #ccc; }
+    .lb-count { font: 400 15px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .04em; }
+    .lb-close { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; color: #111; font: 700 20px/1 "Montserrat", sans-serif; cursor: pointer; display: grid; place-items: center; }
+    .lb-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .lb-track::-webkit-scrollbar { display: none; }
+    .lb-slide { flex: none; width: 100%; height: 100%; scroll-snap-align: center; display: grid; place-items: center; padding: 8px; box-sizing: border-box; }
+    .lb-slide img { max-width: 100%; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); width: auto; height: auto; border-radius: 6px; touch-action: pan-x pinch-zoom; user-select: none; -webkit-user-drag: none; }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.4); color: #fff; font: 400 24px/1 "Montserrat", sans-serif; cursor: pointer; display: grid; place-items: center; }
+    .lb-nav:disabled { opacity: .25; cursor: default; }
+    .lb-prev { left: 16px; } .lb-next { right: 16px; }
+    .lb-hint { text-align: center; color: #777; font-size: 12px; padding: 10px 16px 16px; }
+    @media (max-width: 820px), (pointer: coarse) { .lb-nav { display: none; } }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .lb-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: 8px 12px; background: linear-gradient(rgba(0,0,0,.6), transparent); }
+      .lb-close { width: 32px; height: 32px; font-size: 16px; }
+      .lb-hint { display: none; }
+      .lb-slide { padding: 4px; }
+      .lb-slide img { max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px); }
+    }
     .sc-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .sc-videos figure { margin: 0; }
     .sc-video { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
@@ -1211,6 +1233,7 @@
         if (doc) { doc.destroy(); doc = null; }
         destroyBook();
         destroyScBook(); scArgs = null;
+        if (lb) closeLb();
         body.innerHTML = '';
         if (pushed) { pushed = false; if (!fromHistory) history.back(); }
         if (lastFocus) lastFocus.focus({ preventScroll: true });
@@ -1324,6 +1347,47 @@
         });
       }
 
+      // ---------- full-screen slide viewer (tap a presentation slide) ----------
+      let lb = null;
+      function openLb(srcs, start, onClose) {
+        const el = document.createElement('div');
+        el.className = 'lb';
+        el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Presentation, full screen');
+        const pad = n => String(n).padStart(2, '0');
+        el.innerHTML = '<div class="lb-top"><span class="lb-count"></span><button class="lb-close" type="button" aria-label="Close full screen">×</button></div>' +
+          '<div class="lb-track">' + srcs.map((u, i) => '<div class="lb-slide"><img src="' + u + '" alt="Slide ' + (i + 1) + '" draggable="false"></div>').join('') + '</div>' +
+          '<button class="lb-nav lb-prev" type="button" aria-label="Previous slide">‹</button><button class="lb-nav lb-next" type="button" aria-label="Next slide">›</button>' +
+          '<p class="lb-hint">' + (matchMedia('(max-width: 820px), (pointer: coarse)').matches ? 'Swipe to change slides · turn your phone sideways for a bigger view' : 'Use the arrows or arrow keys to change slides') + '</p>';
+        document.body.appendChild(el);
+        const track = el.querySelector('.lb-track'), count = el.querySelector('.lb-count');
+        const prev = el.querySelector('.lb-prev'), next = el.querySelector('.lb-next');
+        let cur = start;
+        const at = () => Math.round(track.scrollLeft / track.clientWidth);
+        const show = () => { cur = Math.max(0, Math.min(srcs.length - 1, at())); count.textContent = pad(cur + 1) + ' / ' + pad(srcs.length); prev.disabled = cur === 0; next.disabled = cur === srcs.length - 1; };
+        const go = i => track.scrollTo({ left: Math.max(0, Math.min(srcs.length - 1, i)) * track.clientWidth, behavior: 'smooth' });
+        track.scrollLeft = start * track.clientWidth;
+        let t = 0;
+        track.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(show); }, { passive: true });
+        addEventListener('resize', lbResize);
+        function lbResize() { if (lb) track.scrollLeft = cur * track.clientWidth; }
+        prev.addEventListener('click', () => go(cur - 1));
+        next.addEventListener('click', () => go(cur + 1));
+        el.querySelector('.lb-close').addEventListener('click', () => history.back());
+        lb = { el, go: d => go(cur + d), done: () => { removeEventListener('resize', lbResize); el.remove(); if (onClose) onClose(cur); } };
+        show();
+        history.pushState({ lb: true }, '');
+        el.querySelector('.lb-close').focus();
+      }
+      function closeLb() { if (lb) { const l = lb; lb = null; l.done(); } }
+      // these run before the project viewer's own handlers, so Back / Escape close the slide first
+      addEventListener('popstate', e => { if (lb) { closeLb(); e.stopImmediatePropagation(); } });
+      addEventListener('keydown', e => {
+        if (!lb) return;
+        if (e.key === 'Escape') { e.stopImmediatePropagation(); history.back(); }
+        if (e.key === 'ArrowRight') { e.stopImmediatePropagation(); lb.go(1); }
+        if (e.key === 'ArrowLeft') { e.stopImmediatePropagation(); lb.go(-1); }
+      });
+
       function deckBlock(d, title) {
         let imgs = '';
         for (let n = 1; n <= d.count; n++)
@@ -1332,7 +1396,8 @@
           '<div class="sc-deck-view"><div class="sc-deck-track">' + imgs + '</div></div>' +
           '<div class="sc-deck-bar"><span class="sc-deck-count" aria-live="polite"></span><div class="sc-deck-line"><span></span></div>' +
           '<div class="sc-deck-btns"><button class="sc-deck-btn" type="button" aria-label="Previous slide">‹</button>' +
-          '<button class="sc-deck-btn" type="button" aria-label="Next slide">›</button></div></div></section>';
+          '<button class="sc-deck-btn" type="button" aria-label="Next slide">›</button></div></div>' +
+          '<p class="sc-deck-tip">Tap a slide to view it full screen</p></section>';
       }
       function wireDeck() {
         const deck = body.querySelector('.sc-deck');
@@ -1355,7 +1420,7 @@
         const go = i => { const s = slides[Math.max(0, Math.min(slides.length - 1, i))]; track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2 }); };
         prev.addEventListener('click', () => go(cur - 1));
         next.addEventListener('click', () => go(cur + 1));
-        slides.forEach((s, i) => s.addEventListener('click', () => { if (i !== cur) go(i); }));
+        slides.forEach((s, i) => s.addEventListener('click', () => { if (i !== cur) go(i); else openLb(slides.map(x => x.src), i, go); }));
         let t = 0;
         track.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(update); }, { passive: true });
         update();
