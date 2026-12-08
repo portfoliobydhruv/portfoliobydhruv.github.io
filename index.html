@@ -81,7 +81,11 @@
     }
     .btn:hover { transform: translateY(-2px); background: #000; }
     .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-    .status .avail { font-size: 14px; }
+    .status .avail { font-size: 14px; display: flex; align-items: center; gap: 7px; }
+    .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex: none; position: relative; }
+    .status .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #22c55e; animation: ping 1.8s ease-out infinite; }
+    @keyframes ping { from { transform: scale(1); opacity: .6; } to { transform: scale(2.6); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .status .dot::after { animation: none; } }
     .status .when { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     .open { width: clamp(220px, 26vw, 390px); }
@@ -821,10 +825,10 @@
         <p>Transforming ideas into immersive visuals, meaningful brand experiences, and intuitive digital interfaces through communication design, graphic design, and UI/UX thinking.</p>
         <h1>Aditya Dhruv</h1>
         <div class="cta">
-          <a class="btn" href="mailto:aditya2023dhruv@gmail.com?subject=Hello%20Aditya">Let’s chat</a>
+          <a class="btn" href="Aditya-Dhruv-Resume.pdf" data-pdf="Aditya-Dhruv-Resume.pdf" data-title="Aditya Dhruv — Resume">View resume</a>
           <div class="status">
-            <div class="avail">Available for freelance</div>
-            <div class="when">For Q1, 2026</div>
+            <div class="avail"><span class="dot" aria-hidden="true"></span>Open to opportunities</div>
+            <div class="when">Let’s make something iconic</div>
           </div>
         </div>
       </div>
@@ -1243,7 +1247,7 @@
       document.querySelectorAll('[data-pdf]').forEach(a => a.addEventListener('click', e => {
         e.preventDefault();
         const t = a.querySelector('.title, h3');
-        open(a.dataset.pdf, t ? t.childNodes[0].textContent.trim() : 'Project');
+        open(a.dataset.pdf, a.dataset.title || (t ? t.childNodes[0].textContent.trim() : 'Project'));
       }));
       // ---------- long one-page designs, pre-cut into image slices (opens instantly, no PDF rendering) ----------
       // <a data-strips="books/name" data-count="6" data-last="1491"> → books/name/s01.jpg … s06.jpg
