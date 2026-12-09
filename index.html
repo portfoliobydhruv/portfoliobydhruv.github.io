@@ -982,7 +982,7 @@
       <h3>Brand, Graphic &amp; Packaging <span class="count">4 projects</span></h3>
       <div class="cards">
         <a class="card" href="#" data-hero="arrow" data-strips="books/arrow-money" data-count="5" data-last="301"><div class="thumb"><img src="thumbnails/Arrow%20Money%20-%20Logo%20Design.jpg" alt="Arrow Money app icon on a phone home screen" loading="lazy"></div><div class="title">Arrow Money</div><div class="sub">Logo Design</div></a>
-        <a class="card" href="#" data-soon><div class="thumb"><img src="thumbnails/Pravah%20-%20Craft%20Based%20Packaging.jpg" alt="Prawah packaging box with Ramayana artwork on a pedestal" loading="lazy"></div><div class="title">Pravah - Craft Based Packaging</div><div class="sub">Packaging Design</div></a>
+        <a class="card" href="#" data-showcase="pravah"><div class="thumb"><img src="thumbnails/Pravah%20-%20Craft%20Based%20Packaging.jpg" alt="Prawah packaging box with Ramayana artwork on a pedestal" loading="lazy"></div><div class="title">Pravah - Craft Based Packaging</div><div class="sub">Packaging Design</div></a>
         <a class="card" href="Gokini.pdf" data-hero="gokini" data-strips="books/gokini" data-count="13" data-last="1384"><div class="thumb"><img src="thumbnails/Gokini%20-%20Brand%20Identity.jpg?v=4" alt="Gokini brand identity: logo and wordmark over softly blurred loom threads" loading="lazy"></div><div class="title">Gokini - Brand Identity</div><div class="sub">Branding &amp; Identity Design</div></a>
         <a class="card" href="Kali.pdf" data-hero="kali" data-strips="books/kali" data-count="5" data-last="1506"><div class="thumb"><img src="thumbnails/Kali%20-%20Visual%20Identity.jpg?v=2" alt="Kali visual identity: logo on a flowing red fabric background" loading="lazy"></div><div class="title">Kali - Visual Identity</div><div class="sub">Logo Design</div></a>
       </div>
@@ -1369,6 +1369,15 @@
       // ---------- project showcase (CORD): teaser + trailer, photo carousel, page-turning lookbook, project pages ----------
       // a card with data-showcase="name" opens SHOWCASES[name]. To add the trailer later, set trailer: 'media/cord/trailer.mp4'
       const SHOWCASES = {
+        pravah: {
+          hero: { img: 'thumbnails/Pravah%20-%20Craft%20Based%20Packaging.jpg', pos: 'center 55%', type: 'Packaging Design', year: '2026',
+                  brief: 'Functional packaging inspired by Tholu Bommalata, the leather shadow puppetry of Andhra Pradesh, bringing its light, perforations, silhouettes and colour into a contemporary box.' },
+          deck: {
+            title: 'Craft Research',
+            intro: 'Understanding Tholu Bommalata: its form, texture, colour and material, and how translucent paper, fine cut-outs and bold colour can carry the craft into modern packaging.',
+            dir: 'media/pravah/ppt', count: 4
+          }
+        },
         bacca: {
           hero: { img: 'thumbnails/Bacca%20Bucci%20-%20Featured.jpg?v=4', pos: 'center 55%', type: 'Industry Internship', year: '2026',
                   brief: 'My graphic design internship at Bacca Bucci, the footwear brand, working with the marketing and design teams on visual communication from June to August.' },
