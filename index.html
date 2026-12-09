@@ -408,6 +408,14 @@
     .zv-page { margin: 0 auto; max-width: none; }
     .zv-page img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
     .zv-hint { text-align: center; color: #777; font-size: 12px; padding: 8px 12px 12px; margin: 0; }
+    .sc-pdf { display: flex; align-items: center; gap: 12px; max-width: 460px; margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #1c1c1c; border: 1px solid rgba(255,255,255,.1); color: #fff; text-decoration: none; transition: background .2s ease, border-color .2s ease; }
+    .sc-pdf:hover { background: #242424; border-color: rgba(255,255,255,.22); }
+    .sc-pdf-ic { flex: none; width: 36px; height: 36px; border-radius: 8px; background: #e5483b; color: #fff; font: 800 10px/36px "Montserrat", sans-serif; text-align: center; letter-spacing: .04em; }
+    .sc-pdf-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .sc-pdf-txt strong { font-size: 13px; font-weight: 700; }
+    .sc-pdf-txt span { font-size: 12px; color: #9a9a9a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-pdf-go { flex: none; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px; background: #fff; color: #111; }
+    @media (max-width: 820px) { .sc-pdf { max-width: none; } }
     .sc-videos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .sc-videos figure { margin: 0; }
     .sc-video { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
@@ -1298,7 +1306,7 @@
       // a card with data-showcase="name" opens SHOWCASES[name]. To add the trailer later, set trailer: 'media/cord/trailer.mp4'
       const SHOWCASES = {
         inclusive: {
-          project: { dir: 'books/beyond', count: 9, last: 1314, w: 3200, h: 2400, v: 2 },
+          project: { dir: 'books/beyond', count: 9, last: 1314, w: 3200, h: 2400, v: 2, pdf: 'Beyond.pdf', pdfSize: '4.7 MB' },
           deck: {
             title: 'Beyond Ability',
             intro: 'Towards an inclusive educational environment — a research study on accessibility and inclusive learning at DAV School, Midhani Township: user research, an accessibility audit and empathy mapping, leading to <em>Beyond Ability</em>, an inclusive learning app for students and faculty.',
@@ -1368,6 +1376,10 @@
               (c.lookbook.intro ? '<p class="sc-book-intro">' + c.lookbook.intro + '</p>' : '') +
               '<div class="sc-lookbook"><p class="viewer-status">Opening ' + bookLabel.toLowerCase() + '…</p></div>' : '') +
             (p ? '<h3 class="sc-h">' + (c.projectLabel || 'Project') + '</h3>' +
+              (p.pdf ? '<a class="sc-pdf" href="' + p.pdf + '" target="_blank" rel="noopener">' +
+                '<span class="sc-pdf-ic" aria-hidden="true">PDF</span>' +
+                '<span class="sc-pdf-txt"><strong>Original PDF</strong><span>Sharpest for zooming' + (p.pdfSize ? ' · ' + p.pdfSize : '') + '</span></span>' +
+                '<span class="sc-pdf-go">Open PDF ↗</span></a>' : '') +
               '<p class="sc-zoom-tip">Tap the project to zoom in</p>' +
               '<div class="viewer-page sc-project" title="Click to zoom in">' + slices + '</div>' : '') +
             (c.deck ? deckBlock(c.deck, title) : '') +
