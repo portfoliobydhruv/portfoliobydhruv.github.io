@@ -649,7 +649,8 @@
       padding-top: 14px;
     }
 
-    .fcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .fcards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+    @media (min-width: 821px) and (max-width: 1180px) { .fcards { grid-template-columns: repeat(2, 1fr); gap: 26px; } }
     .fcard {
       position: relative;
       display: block;
@@ -681,7 +682,8 @@
       font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
       color: #9a9a9a; background: #fff; padding: 6px 13px; border-radius: 999px;
     }
-    .fcard h3 { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .fcard h3 { font-weight: 700; font-size: 16px; line-height: 1.3; margin-bottom: 10px; }
+    .fcard h3 .pill { display: inline-block; vertical-align: 2px; margin-left: 4px; }
     .fcard .pill {
       font-weight: 600; font-size: 10.5px; color: #fff; background: var(--ink);
       padding: 3px 9px; border-radius: 999px; letter-spacing: .2px;
@@ -916,6 +918,12 @@
         <div class="art-box"><img src="thumbnails/ECO%20-%20Featured.jpg?v=3" alt="Emergency Care Orbit logo above the ECO app screens on phones" loading="lazy" style="object-fit: cover"></div>
         <h3>ECO - App Design <span class="pill">UI/UX</span></h3>
         <p>Emergency Care Orbit, an app that makes help one tap away with SOS, first aid and nearby hospitals.</p>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="fcard" href="Beyond.pdf" data-showcase="inclusive">
+        <div class="art-box"><img src="thumbnails/Beyond%20Ability%20-%20Featured.jpg" alt="Beyond Ability app screens: learning modes, lessons and accessibility settings" loading="lazy" style="object-fit: cover"></div>
+        <h3>Beyond Ability - App Design <span class="pill">UI/UX</span></h3>
+        <p>An inclusive learning app that makes classroom content accessible through flexible learning modes for diverse students.</p>
         <span class="arrow" aria-hidden="true">→</span>
       </a>
       <a class="fcard" href="#" data-book="books/bacca-bucci" data-pages="68">
