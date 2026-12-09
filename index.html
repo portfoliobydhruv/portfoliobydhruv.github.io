@@ -1298,7 +1298,7 @@
       // a card with data-showcase="name" opens SHOWCASES[name]. To add the trailer later, set trailer: 'media/cord/trailer.mp4'
       const SHOWCASES = {
         inclusive: {
-          project: { dir: 'books/beyond', count: 9, last: 1314, w: 3200, h: 2400 },
+          project: { dir: 'books/beyond', count: 9, last: 1314, w: 3200, h: 2400, v: 2 },
           deck: {
             title: 'Beyond Ability',
             intro: 'Towards an inclusive educational environment — a research study on accessibility and inclusive learning at DAV School, Midhani Township: user research, an accessibility audit and empathy mapping, leading to <em>Beyond Ability</em>, an inclusive learning app for students and faculty.',
@@ -1352,7 +1352,7 @@
         const p = c.project;
         if (p) for (let n = 1; n <= p.count; n++) {
           const pw = p.w || 1600, h = n === p.count ? p.last : (p.h || 1600);
-          slices += '<img class="viewer-slice" src="' + p.dir + '/s' + pad(n) + '.jpg" width="' + pw + '" height="' + h + '" alt="' + alt + ', project page part ' + n + '" loading="lazy" decoding="async">';
+          slices += '<img class="viewer-slice" src="' + p.dir + '/s' + pad(n) + '.jpg' + (p.v ? '?v=' + p.v : '') + '" width="' + pw + '" height="' + h + '" alt="' + alt + ', project page part ' + n + '" loading="lazy" decoding="async">';
         }
         const bookLabel = c.lookbook ? (c.lookbook.label || 'Lookbook') : '';
         body.innerHTML =
