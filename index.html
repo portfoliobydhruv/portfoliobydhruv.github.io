@@ -453,6 +453,9 @@
     }
     .book-stage { display: flex; align-items: center; justify-content: center; width: 100%; flex: 1; min-height: 0; }
     .book-controls { display: flex; align-items: center; gap: 18px; }
+    .viewer-body.book-mode .book-pdf { flex: none; width: 100%; max-width: 460px; margin: 0; }
+    .book-read { margin: 0 0 0 6px; padding: 9px 16px; }
+
     .book-count { min-width: 150px; text-align: center; }
     .viewer.book-open { background: #141414; }
     .book { filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
@@ -470,7 +473,8 @@
     .book-hint { color: #777; font-size: 12px; }
     @media (max-width: 820px) {
       .viewer-body.book-mode { padding: 12px 8px; gap: 10px; }
-      .book-controls { gap: 10px; }
+      .book-controls { gap: 10px; flex-wrap: wrap; justify-content: center; }
+      .book-read { flex-basis: 100%; max-width: 220px; margin: 2px 0 0; }
       .book-count { min-width: 120px; }
     }
     /* phone held sideways: arrows go beside the book so the spread gets the full height */
@@ -482,7 +486,7 @@
       .viewer-body.book-mode .book-nav:first-child { order: -1; }
       .viewer-body.book-mode .book-stage { order: 0; height: 100%; }
       .viewer-body.book-mode .book-nav:last-child { order: 1; }
-      .viewer-body.book-mode .book-count, .viewer-body.book-mode .book-hint { display: none; }
+      .viewer-body.book-mode .book-count, .viewer-body.book-mode .book-hint, .viewer-body.book-mode .book-pdf, .viewer-body.book-mode .book-read { display: none; }
     }
     @media (max-width: 820px) {
       .viewer-bar { padding: 10px 14px; }
@@ -1099,14 +1103,14 @@
         document.head.appendChild(s);
       }));
 
-      async function openBook(dir, count, title) {
+      async function openBook(dir, count, title, pdf, pdfSize) {
         const my = ++session;
         show(title);
         status('Opening book…');
         try {
           const St = await loadFlip();
           if (my !== session) return;
-          bookArgs = { St, dir, count };
+          bookArgs = { St, dir, count, pdf, pdfSize };
           buildBook(0);
         } catch (err) {
           if (my === session) status('Couldn’t open the book. Please check your connection and try again.');
@@ -1114,15 +1118,17 @@
       }
 
       function buildBook(start) {
-        const { St, dir, count } = bookArgs;
+        const { St, dir, count, pdf, pdfSize } = bookArgs;
         const narrow = matchMedia('(max-width: 820px)').matches;
         body.classList.add('book-mode');
         viewer.classList.add('book-open');
         body.innerHTML =
+          (pdf ? pdfStrip(pdf, pdfSize, 'book-pdf') : '') +
           '<div class="book-stage"><div class="book"></div></div>' +
           '<div class="book-controls"><button class="book-nav" type="button" aria-label="Previous page">‹</button>' +
           '<span class="book-count" aria-live="polite"></span>' +
-          '<button class="book-nav" type="button" aria-label="Next page">›</button></div>' +
+          '<button class="book-nav" type="button" aria-label="Next page">›</button>' +
+          '<button class="sc-read book-read" type="button">Read full screen</button></div>' +
           '<p class="book-hint">' + (narrow ? 'Swipe or tap the arrows to turn pages · turn your phone sideways for a bigger view' : 'Drag a page corner, click a page or use the arrow keys') + '</p>';
         const stage = body.querySelector('.book-stage'), el = body.querySelector('.book');
         const [prev, next] = body.querySelectorAll('.book-nav'), countEl = body.querySelector('.book-count');
@@ -1178,6 +1184,15 @@
         label();
         prev.addEventListener('click', () => book && book.flipPrev());
         next.addEventListener('click', () => book && book.flipNext());
+        body.querySelector('.book-read').addEventListener('click', () =>
+          openLb(imgs.map(i => i.dataset.src), book ? book.getCurrentPageIndex() : 0, i => { if (book) book.turnToPage(i); }));
+      }
+
+      function pdfStrip(href, size, cls) {
+        return '<a class="sc-pdf' + (cls ? ' ' + cls : '') + '" href="' + href + '" target="_blank" rel="noopener">' +
+          '<span class="sc-pdf-ic" aria-hidden="true">PDF</span>' +
+          '<span class="sc-pdf-txt"><strong>Original PDF</strong><span>Read or download' + (size ? ' · ' + size : '') + '</span></span>' +
+          '<span class="sc-pdf-go">Open PDF ↗</span></a>';
       }
 
       function destroyBook() {
@@ -1196,7 +1211,7 @@
         }, 250);
       });
       addEventListener('keydown', e => {
-        if (!book || viewer.hidden) return;
+        if (!book || viewer.hidden || lb || zv) return;
         if (e.key === 'ArrowRight') book.flipNext();
         if (e.key === 'ArrowLeft') book.flipPrev();
       });
@@ -1307,7 +1322,7 @@
       document.querySelectorAll('[data-book]').forEach(a => a.addEventListener('click', e => {
         e.preventDefault();
         const t = a.querySelector('.title, h3');
-        openBook(a.dataset.book, +a.dataset.pages, t ? t.childNodes[0].textContent.trim() : 'Project');
+        openBook(a.dataset.book, +a.dataset.pages, t ? t.childNodes[0].textContent.trim() : 'Project', a.dataset.original, a.dataset.originalSize);
       }));
 
       // ---------- project showcase (CORD): teaser + trailer, photo carousel, page-turning lookbook, project pages ----------
