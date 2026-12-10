@@ -604,7 +604,14 @@
       pointer-events: none;
     }
 
-    /* phones: character on the left standing on the bottom edge, name and text beside him */
+    .about-mobile { display: none; }
+    /* phones: the about panel is the designed image, shown as it is */
+    @media (max-width: 820px) {
+      .about.about { height: auto; min-height: 0; padding: 0; display: block; background: none; }
+      .about > :not(.about-mobile) { display: none !important; }
+      .about-mobile { display: block; width: 100%; height: auto; }
+    }
+    /* (older phone layout, now hidden by the rule above) */
     @media (max-width: 820px) {
       .about {
         height: auto; min-height: 0;
@@ -914,6 +921,10 @@
     </div>
 
     <div class="about-box" aria-hidden="true"></div>
+
+    <!-- phones only: the about panel exactly as designed -->
+    <img class="about-mobile" src="assets/about-mobile.jpg" width="2000" height="870" loading="lazy" decoding="async"
+         alt="Hey, I’m Aditya Dhruv: a Hyderabad based visual designer, communicator and UI/UX designer. I’m a Fashion Communication student at NIFT Hyderabad, constantly exploring ideas, visuals and meaningful experiences.">
   </section>
 
   <!-- ================= FEATURED PROJECTS =================
