@@ -1371,12 +1371,14 @@
       const SHOWCASES = {
         pravah: {
           hero: { img: 'thumbnails/Pravah%20-%20Craft%20Based%20Packaging.jpg', pos: 'center 55%', type: 'Packaging Design', year: '2026',
-                  brief: 'Functional packaging inspired by Tholu Bommalata, the leather shadow puppetry of Andhra Pradesh, bringing its light, perforations, silhouettes and colour into a contemporary box.' },
+                  brief: 'Creative packaging for a Tholu Bommalata pen stand, carrying the leather shadow puppetry of Andhra Pradesh, with its light, perforations, silhouettes and colour, into a functional, contemporary box.' },
           deck: {
             title: 'Craft Research',
             intro: 'Understanding Tholu Bommalata: its form, texture, colour and material, and how translucent paper, fine cut-outs and bold colour can carry the craft into modern packaging.',
             dir: 'media/pravah/ppt', count: 4
-          }
+          },
+          deckFirst: true,
+          project: { dir: 'books/pravah', count: 6, last: 296 }
         },
         bacca: {
           hero: { img: 'thumbnails/Bacca%20Bucci%20-%20Featured.jpg?v=4', pos: 'center 55%', type: 'Industry Internship', year: '2026',
@@ -1465,6 +1467,7 @@
             (c.lookbook ? '<h3 class="sc-h">' + bookLabel + '</h3>' +
               (c.lookbook.intro ? '<p class="sc-book-intro">' + c.lookbook.intro + '</p>' : '') +
               '<div class="sc-lookbook"><p class="viewer-status">Opening ' + bookLabel.toLowerCase() + '…</p></div>' : '') +
+            (c.deck && c.deckFirst ? deckBlock(c.deck, title) : '') +
             (p ? '<h3 class="sc-h">' + (c.projectLabel || 'Project') + '</h3>' +
               (p.pdf ? '<a class="sc-pdf" href="' + p.pdf + '" target="_blank" rel="noopener">' +
                 '<span class="sc-pdf-ic" aria-hidden="true">PDF</span>' +
@@ -1472,7 +1475,7 @@
                 '<span class="sc-pdf-go">Open PDF ↗</span></a>' : '') +
               '<p class="sc-zoom-tip">Tap the project to zoom in</p>' +
               '<div class="viewer-page sc-project" title="Click to zoom in">' + slices + '</div>' : '') +
-            (c.deck ? deckBlock(c.deck, title) : '') +
+            (c.deck && !c.deckFirst ? deckBlock(c.deck, title) : '') +
           '</div>';
         body.scrollTop = 0;
         wireDeck();
