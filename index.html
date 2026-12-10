@@ -900,7 +900,7 @@
         <p>Transforming ideas into immersive visuals, meaningful brand experiences, and intuitive digital interfaces through communication design, graphic design, and UI/UX thinking.</p>
         <h1>Aditya Dhruv</h1>
         <div class="cta">
-          <a class="btn" href="Aditya-Dhruv-Resume.pdf" data-pdf="Aditya-Dhruv-Resume.pdf" data-title="Aditya Dhruv — Resume">View resume</a>
+          <a class="btn" href="Aditya-Dhruv-Resume.pdf" data-resume="assets/resume.jpg" data-title="Aditya Dhruv — Resume">View resume</a>
           <div class="status">
             <div class="avail"><span class="dot" aria-hidden="true"></span>Open to opportunities</div>
             <div class="when">Let’s make something iconic</div>
@@ -1350,6 +1350,12 @@
         const t = a.querySelector('.title, h3');
         open(a.dataset.pdf, a.dataset.title || (t ? t.childNodes[0].textContent.trim() : 'Project'), a.dataset.hero);
       }));
+      // the resume opens as one very sharp image in the zoom viewer, so it stays crisp at every zoom level
+      document.querySelectorAll('[data-resume]').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault();
+        openZoom([a.dataset.resume], 0, 0, a.dataset.title || 'Resume', 820);
+        const im = zv && zv.el.querySelector('.zv-page img'); if (im) im.alt = 'Aditya Dhruv resume';
+      }));
       // ---------- long one-page designs, pre-cut into image slices (opens instantly, no PDF rendering) ----------
       // <a data-strips="books/name" data-count="6" data-last="1491"> → books/name/s01.jpg … s06.jpg
       // every slice is 1600×1600 except the last, which is 1600×data-last
@@ -1576,7 +1582,7 @@
 
       // ---------- full-screen zoom for a long project page ----------
       let zv = null;
-      function openZoom(srcs, at, frac, title) {
+      function openZoom(srcs, at, frac, title, baseMax) {
         const el = document.createElement('div');
         el.className = 'zv';
         el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title + ', zoomed in');
@@ -1591,10 +1597,10 @@
         const sc = el.querySelector('.zv-scroll'), page = el.querySelector('.zv-page'), pct = el.querySelector('.zv-pct');
         const coarse = matchMedia('(max-width: 820px)').matches;
         const steps = coarse ? [1, 2, 3, 4] : [1, 1.5, 2, 3];
-        let z = coarse ? 1 : 1;
+        let z = baseMax ? 0 : 1;          // the resume opens showing the whole page; projects open zoomed in
         const apply = keep => {
           const cx = keep ? (sc.scrollLeft + sc.clientWidth / 2) / sc.scrollWidth : .5, cy = keep ? (sc.scrollTop + sc.clientHeight / 2) / sc.scrollHeight : 0;
-          page.style.width = (steps[z] * 100) + '%';
+          page.style.width = baseMax ? 'calc(' + steps[z] + ' * min(100%, ' + baseMax + 'px))' : (steps[z] * 100) + '%';
           pct.textContent = Math.round(steps[z] * 100) + '%';
           el.querySelectorAll('.zv-btn')[0].disabled = z === 0; el.querySelectorAll('.zv-btn')[1].disabled = z === steps.length - 1;
           if (keep) { sc.scrollLeft = cx * sc.scrollWidth - sc.clientWidth / 2; sc.scrollTop = cy * sc.scrollHeight - sc.clientHeight / 2; }
