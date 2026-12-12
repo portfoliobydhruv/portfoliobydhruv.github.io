@@ -1197,7 +1197,7 @@
           if (n === 1 || n === count) p.dataset.density = 'hard';     // stiff front and back covers
           const img = document.createElement('img');
           img.alt = 'Page ' + n; img.decoding = 'async'; img.draggable = false;
-          img.dataset.src = dir + '/p' + String(n).padStart(3, '0') + '.jpg';
+          img.dataset.src = dir + '/p' + String(n).padStart(3, '0') + '.jpg' + (PAGE_V[dir + '/' + n] || '');
           img.onload = () => p.classList.add('loaded');
           p.appendChild(img);
           el.appendChild(p);
@@ -1408,6 +1408,8 @@
 
       // ---------- project showcase (CORD): teaser + trailer, photo carousel, page-turning lookbook, project pages ----------
       // a card with data-showcase="name" opens SHOWCASES[name]. To add the trailer later, set trailer: 'media/cord/trailer.mp4'
+      // pages replaced after launch get a version so phones don't keep showing the old copy
+      const PAGE_V = { 'books/bacca-bucci/32': '?v=2', 'books/bacca-bucci/33': '?v=2' };
       const SHOWCASES = {
         pravah: {
           hero: { img: 'thumbnails/Pravah%20-%20Craft%20Based%20Packaging.jpg', pos: 'center 55%', type: 'Packaging Design', year: '2026',
@@ -1690,7 +1692,7 @@
           if (n === 1 || n === count) pg.dataset.density = 'hard';
           const img = document.createElement('img');
           img.alt = (scArgs.label || 'Lookbook') + ' page ' + n; img.decoding = 'async'; img.draggable = false;
-          img.dataset.src = dir + '/p' + String(n).padStart(3, '0') + '.jpg';
+          img.dataset.src = dir + '/p' + String(n).padStart(3, '0') + '.jpg' + (PAGE_V[dir + '/' + n] || '');
           img.onload = () => pg.classList.add('loaded');
           pg.appendChild(img);
           el.appendChild(pg);
