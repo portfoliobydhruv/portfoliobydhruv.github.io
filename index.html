@@ -351,11 +351,15 @@
     .sc-pk-item { margin: 0; overflow: hidden; border-radius: 8px; background: #222; aspect-ratio: 3 / 4; }
     .sc-pk-item.sc-pk-close { aspect-ratio: 4 / 3; }
     .sc-pk-item video, .sc-pk-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .sc-pk-item img { cursor: zoom-in; }
+    .sc-pk-item { cursor: zoom-in; }
+    .sc-pk-hint { display: none; }
     @media (max-width: 820px) {
-      /* phones: the same single row as desktop, just with tighter gaps */
-      .sc-pk { gap: 4px; }
-      .sc-pk-item { border-radius: 5px; }
+      /* phones: the same single row as desktop, made bigger and swiped sideways */
+      .sc-pk-wrap { overflow-x: auto; margin: 0 -8px; padding: 0 8px; scroll-snap-type: x proximity; scroll-padding-inline: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .sc-pk-wrap::-webkit-scrollbar { display: none; }
+      .sc-pk { gap: 6px; width: 975px; max-width: none; }
+      .sc-pk-item { border-radius: 6px; scroll-snap-align: start; }
+      .sc-pk-hint { display: block; text-align: center; font-size: 12px; color: #8a8a8a; margin: -6px 0 10px; }
     }
     .sc-concept { max-width: 680px; margin: 0 auto 40px; text-align: center; }
     .sc-concept .sc-h { margin: 0 0 8px; }
@@ -411,7 +415,7 @@
     .lb-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .lb-track::-webkit-scrollbar { display: none; }
     .lb-slide { flex: none; width: 100%; height: 100%; scroll-snap-align: center; display: grid; place-items: center; padding: 8px; box-sizing: border-box; }
-    .lb-slide img { max-width: 100%; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); width: auto; height: auto; border-radius: 6px; touch-action: pan-x pinch-zoom; user-select: none; -webkit-user-drag: none; }
+    .lb-slide :is(img, video) { max-width: 100%; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); width: auto; height: auto; border-radius: 6px; touch-action: pan-x pinch-zoom; user-select: none; -webkit-user-drag: none; }
     .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.4); color: #fff; font: 400 24px/1 "Montserrat", sans-serif; cursor: pointer; display: grid; place-items: center; }
     .lb-nav:disabled { opacity: .25; cursor: default; }
     .lb-prev { left: 16px; } .lb-next { right: 16px; }
@@ -422,7 +426,7 @@
       .lb-close { width: 32px; height: 32px; font-size: 16px; }
       .lb-hint { display: none; }
       .lb-slide { padding: 4px; }
-      .lb-slide img { max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px); }
+      .lb-slide :is(img, video) { max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px); }
     }
     .sc-book-intro { font-size: 14px; line-height: 1.55; color: #bbb; margin: -6px 0 18px; max-width: 620px; }
     .sc-read { margin-top: 4px; padding: 10px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font: 600 13px/1 "Montserrat", sans-serif; cursor: pointer; transition: background .2s ease; }
@@ -1543,9 +1547,9 @@
         });
         const pk = body.querySelector('.sc-pk');
         if (pk) pk.addEventListener('click', e => {
-          const im = e.target.closest('img'); if (!im) return;
-          const imgs = [...pk.querySelectorAll('img')];
-          openLb(imgs.map(i => i.src), imgs.indexOf(im));
+          const it = e.target.closest('.sc-pk-item'); if (!it) return;
+          const items = [...pk.querySelectorAll('.sc-pk-item')];
+          openLb(items.map(f => f.querySelector('img, video').getAttribute('src')), items.indexOf(it));
         });
         const track = body.querySelector('.sc-track');
         if (track) {
@@ -1570,7 +1574,9 @@
         el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Full screen view');
         const pad = n => String(n).padStart(2, '0');
         el.innerHTML = '<div class="lb-top"><span class="lb-count"></span><button class="lb-close" type="button" aria-label="Close full screen">×</button></div>' +
-          '<div class="lb-track">' + srcs.map((u, i) => '<div class="lb-slide"><img src="' + u + '" alt="Page ' + (i + 1) + '"' + (Math.abs(i - start) > 2 ? ' loading="lazy"' : '') + ' draggable="false"></div>').join('') + '</div>' +
+          '<div class="lb-track">' + srcs.map((u, i) => '<div class="lb-slide">' + (/\.mp4(\?|$)/.test(u)
+            ? '<video src="' + u + '" autoplay muted loop playsinline aria-label="Video ' + (i + 1) + '"></video>'
+            : '<img src="' + u + '" alt="Page ' + (i + 1) + '"' + (Math.abs(i - start) > 2 ? ' loading="lazy"' : '') + ' draggable="false">') + '</div>').join('') + '</div>' +
           '<button class="lb-nav lb-prev" type="button" aria-label="Previous slide">‹</button><button class="lb-nav lb-next" type="button" aria-label="Next slide">›</button>' +
           '<p class="lb-hint">' + (matchMedia('(max-width: 820px), (pointer: coarse)').matches ? 'Swipe to change pages · pinch to zoom' : 'Use the arrows or arrow keys to change pages') + '</p>';
         document.body.appendChild(el);
@@ -1654,9 +1660,9 @@
         const img = (f, label, cls) => '<figure class="sc-pk-item ' + cls + '"><img src="' + dir + '/' + f + '.jpg" alt="' + t + ', ' + label + '" loading="lazy" decoding="async"></figure>';
         return '<h3 class="sc-h">Structural Prototype</h3>' +
           '<p class="sc-pk-note">This is a working structural prototype, not the final packaging. It shows how the opening mechanism works.</p>' +
-          '<div class="sc-pk">' +
+          '<p class="sc-pk-hint">Swipe sideways · tap any shot to enlarge</p><div class="sc-pk-wrap"><div class="sc-pk">' +
           vid('closeup', 'close-up', 'sc-pk-close') + vid('front34', 'front 3/4 view', 'sc-pk-f34') + img('front', 'front of the packaging', 'sc-pk-front') +
-          img('back34', 'back 3/4 view', 'sc-pk-b34') + img('back', 'back of the packaging', 'sc-pk-back') + '</div>';
+          img('back34', 'back 3/4 view', 'sc-pk-b34') + img('back', 'back of the packaging', 'sc-pk-back') + '</div></div>';
       }
 
       function deckBlock(d, title) {
